@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis fichajes 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&display=swap">
+<style>
+/* VOICE work: herramienta personal de control horario
+   IDEA la ficha de control horario de la empresa: cada día con su letra N/R/V/FN del calendario laboral
+   PICTURE las 12 barras del año, real frente a teórica, con el saldo de cada mes
+   COLOUR blanco, tinta, azul prusia para horas reales, carmín para la jornada teórica y los déficits
+   TYPE Literata en títulos y texto, cifras tabulares
+   LAYOUT portátil: título y saldo arriba, año a lo ancho, luego mes (calendario + formulario); móvil: título, año, formulario, calendario */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf0);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#dde1e8,#2a303b);
+--panel:light-dark(#f6f8fb,#161b22);--pr:light-dark(#0b4f8a,#6aa9e6);--cr:light-dark(#c1121f,#ff6b6b);--ok:light-dark(#1d6b3a,#6fd39a);
+--n:light-dark(#dbe8f5,#1a2d44);--r:light-dark(#eef3f9,#182230);--fe:light-dark(#fbe3e5,#3b1c21);--va:light-dark(#e3f1e8,#17301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+h1{font-size:clamp(32px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:22px;margin:0;letter-spacing:-.01em}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+.top p{margin:6px 0 0;color:var(--mute)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px}
+.fig1 .k{font-size:13px;color:var(--mute)}
+.fig1 .v{font-size:28px;font-weight:600;line-height:1.1}
+.fig1.big .v{font-size:44px}
+.neg{color:var(--cr)}.pos{color:var(--ok)}
+.year{display:grid;gap:4px}
+.yrow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.yrow:hover,.yrow.on{background:var(--panel)}
+.yrow:focus-visible,button:focus-visible,input:focus-visible,.d:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.yrow .m{text-transform:capitalize;font-weight:500}
+.track{position:relative;height:22px}
+.bar{position:absolute;left:0;top:3px;height:16px;display:flex;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%}
+.bar .w{background:var(--pr)}
+.bar .vc{background:repeating-linear-gradient(135deg,var(--pr) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1px var(--pr)}
+.tick{position:absolute;top:0;width:3px;height:22px;background:var(--cr);border-radius:1px}
+.yrow .vals{font-size:14px;color:var(--mute);display:grid;grid-template-columns:repeat(3,6.2em);text-align:right}
+.yrow .vals b{color:var(--ink);font-weight:600}
+@media(max-width:600px){.yrow{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.yrow .track{grid-column:1/-1;grid-row:2}.yrow .vals{grid-template-columns:repeat(3,5.4em);font-size:13px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:12px;display:inline-block;border-radius:2px}
+.month{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.month{grid-template-columns:1fr}.formcol{order:-1}}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#mtitle{text-transform:capitalize}
+.nav{display:flex;gap:6px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--pr)}
+.btn.pri{background:var(--pr);color:var(--bg);border-color:var(--pr);font-weight:600}
+.btn.del{color:var(--cr)}
+.btn:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,.85fr);gap:3px}
+.dow{font-size:13px;color:var(--mute);text-align:center}
+.d{min-height:72px;border-radius:5px;padding:4px 5px;display:flex;flex-direction:column;font:inherit;color:inherit;text-align:left;border:1px solid transparent;background:none;overflow:hidden}
+.d .row1{display:flex;justify-content:space-between;font-size:13px}
+.d .row1 b{font-weight:600}
+.d .c{font-size:13px;color:var(--mute)}
+.d .t{font-size:13px;color:var(--mute);line-height:1.2}
+.d .h{margin-top:auto;font-weight:600;font-size:15px}
+.d.N{background:var(--n)}.d.R{background:var(--r)}.d.F{background:var(--fe)}.d.V{background:var(--va)}
+.d.X{color:var(--mute)}
+.d.click{cursor:pointer}.d.click:hover{border-color:var(--pr)}
+.d.sel{outline:2px solid var(--pr);outline-offset:1px}
+.d.warn{box-shadow:inset 0 0 0 2px var(--cr)}
+.d.fut{opacity:.55}
+.wk{border-radius:5px;background:var(--panel);font-size:14px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding:4px;min-height:72px}
+@media(max-width:600px){.d .t{display:none}.d,.wk{min-height:54px}.d .h,.wk{font-size:13px}}
+.formcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px}
+.formcol h3{margin:0;font-size:19px}
+.formcol .info{font-size:14px;color:var(--mute);margin:-8px 0 0}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=date],input[type=time],select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:42px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;width:max-content}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--bg);color:var(--ink);padding:8px 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pr);color:var(--bg);font-weight:600}
+.tr{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.mini{font:inherit;font-size:13px;border:0;background:none;color:var(--pr);cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}
+.rm{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:6px;width:42px;height:42px;cursor:pointer}
+.calc{font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.msg{font-size:14px;min-height:1.2em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel)}
+tfoot td{font-weight:700}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute)}.stack tfoot td:empty{display:none}}
+.state{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--mute)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;gap:14px;align-items:center;font-size:15px;z-index:5}
+.toast button{font:inherit;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600}
+.foot{font-size:14px;color:var(--mute);max-width:80ch}
+.login{max-width:380px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px}
+.login h1{font-size:34px}
+.login input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.userbar{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.corte{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<div class="band" id="loginv" hidden><form class="login" id="lform">
+  <h1>Mis fichajes</h1>
+  <p class="foot" style="margin:0">Entra con tu correo y contraseña.</p>
+  <label class="f" for="lmail">Correo<input type="email" id="lmail" autocomplete="username" required></label>
+  <label class="f" for="lpass">Contraseña<input type="password" id="lpass" autocomplete="current-password" required></label>
+  <button class="btn pri" type="submit" id="lbtn">Entrar</button>
+  <div class="msg neg" id="lmsg" role="status"></div>
+</form></div>
+<div class="band" id="appv" hidden><div class="wrap">
+  <div class="top">
+    <div><h1>Mis fichajes 2026</h1><p>Horas reales frente a la jornada del calendario laboral de Las Palmas.</p></div>
+    <div style="display:grid;gap:12px;justify-items:end"><div class="userbar"><span id="umail"></span><button class="btn" type="button" id="logout">Salir</button></div><div class="figs" id="figs"></div></div>
+  </div>
+  <div id="state" class="state">Cargando tus fichajes…</div>
+  <section aria-label="Resumen del año">
+    <div class="mhead"><h2>El año, mes a mes</h2>
+      <label class="corte" for="corte">Calcular hasta <input type="date" id="corte" min="2026-01-01" max="2026-12-31"></label></div>
+    <div class="year" id="year"></div>
+    <div class="key" style="margin-top:10px">
+      <span><i class="sw" style="background:var(--pr)"></i>Horas trabajadas (con −1 h de comida en días N)</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--pr) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1px var(--pr)"></i>Vacaciones</span>
+      <span><i class="sw" style="background:var(--cr);width:3px"></i>Jornada teórica</span>
+      <span>Columnas: teórica · real · saldo</span>
+    </div>
+  </section>
+
+  <section class="month">
+    <div>
+      <div class="mhead"><h2 id="mtitle">enero</h2>
+        <div class="nav"><button class="btn" id="prev" aria-label="Mes anterior">‹</button><button class="btn" id="next" aria-label="Mes siguiente">›</button></div></div>
+      <div class="grid" id="cal"></div>
+      <div class="key" style="margin-top:10px">
+        <span><i class="sw" style="background:var(--n)"></i>N · partida 8,5 h</span>
+        <span><i class="sw" style="background:var(--r)"></i>R · reducida 7 h</span>
+        <span><i class="sw" style="background:var(--va)"></i>V · vacaciones</span>
+        <span><i class="sw" style="background:var(--fe)"></i>FN · FL · C</span>
+        <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--cr)"></i>Falta fichaje o salida</span>
+      </div>
+    </div>
+    <form class="formcol" id="form" autocomplete="off">
+      <h3 id="ftitle">Fichar un día</h3>
+      <p class="info" id="finfo"></p>
+      <label class="f" for="fdate">Fecha<input type="date" id="fdate" min="2026-01-01" max="2026-12-31" required></label>
+      <div class="seg" role="group" aria-label="Tipo de día"><button type="button" id="tw" aria-pressed="true">Trabajo</button><button type="button" id="tv" aria-pressed="false">Vacaciones</button></div>
+      <div id="tramos"></div>
+      <button type="button" class="mini" id="addtr">+ Añadir tramo (si fichas la salida a comer)</button>
+      <label class="f" for="vy" id="vyl" hidden>Vacaciones del año<select id="vy"><option value="2026">2026</option><option value="2025">2025</option></select></label>
+      <div class="calc" id="fcalc"></div>
+      <div class="acts"><button class="btn pri" type="submit" id="save">Guardar</button><button class="btn del" type="button" id="del">Borrar día</button></div>
+      <div class="msg" id="fmsg" role="status"></div>
+    </form>
+  </section>
+
+  <section>
+    <div class="mhead"><h2 id="ttitle">Días del mes</h2><button class="btn" id="csv" hidden>Descargar CSV del año</button></div>
+    <div class="scroll"><table class="stack" id="tbl"></table></div>
+  </section>
+  <p class="foot">Reglas: días N (lunes a jueves de jornada partida) 8,5 h teóricas y se descuenta 1 h de comida si no fichas la salida a comer; si la fichas, se descuenta como mínimo media hora. Días R (viernes, vísperas de festivo y jornada intensiva del 14 de junio al 11 de septiembre) 7 h sin descuento. Las vacaciones cuentan las horas de la jornada de ese día. El saldo compara con la jornada teórica hasta la fecha de cálculo.</p>
+</div></div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo" type="button">Deshacer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const Y=2026, MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const FN={'01-01':'Año Nuevo','01-06':'Reyes','04-03':'Viernes Santo','05-01':'Día del Trabajo','08-15':'Asunción','10-12':'Fiesta Nacional','12-08':'Inmaculada','12-25':'Navidad'};
+const FL={'02-17':'Festivo local','04-02':'Festivo local','05-30':'Festivo local','06-24':'Festivo local','09-08':'Festivo local','11-02':'Festivo local'};
+const CV={'12-24':'Convenio','12-31':'Convenio'};
+const JH={N:8.5,R:7};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dt=s=>new Date(s+'T12:00');
+const md=s=>s.slice(5);
+const isOff=s=>FN[md(s)]||FL[md(s)]||CV[md(s)];
+const lab=s=>{const w=dt(s).getDay();return w>0&&w<6&&!isOff(s)};
+function vispera(s){if(!lab(s))return false;let n=dt(s);do{n.setDate(n.getDate()+1)}while([0,6].includes(n.getDay())&&!isOff(iso(n)));return !!isOff(iso(n))}
+const CODE={};
+for(let d=new Date(Y,0,1);d.getFullYear()===Y;d.setDate(d.getDate()+1)){const s=iso(d),w=d.getDay(),k=md(s);
+  let c=FN[k]?'FN':FL[k]?'FL':CV[k]?'C':(w===0||w===6)?'X':(w===5||vispera(s)||(k>='06-14'&&k<='09-11'))?'R':'N';
+  let why=c==='R'?(w===5?'viernes':(k>='06-14'&&k<='09-11')?'jornada intensiva':'víspera de festivo'):'';
+  CODE[s]={c,why,name:FN[k]||FL[k]||CV[k]||''};}
+const hrs=t=>{if(!t)return null;const p=String(t).split(':').map(Number);return p[0]+(p[1]||0)/60+(p[2]||0)/3600};
+const f2=n=>n.toFixed(2).replace('.',',');
+const sg=n=>(n>=0?'+':'−')+f2(Math.abs(n));
+const hm=n=>{const m=Math.round(Math.abs(n)*60);return (n<0?'−':'')+Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const hhmm=t=>t?String(t).slice(0,5):'';
+
+function calc(s,doc){
+  const c=CODE[s].c, teo=JH[c]||0;
+  if(!doc) return {teo,trab:0,vac:0,bruto:0,com:0,empty:true};
+  if(doc.v) return {teo,trab:0,vac:JH[c]||0,bruto:0,com:0,vacDay:true};
+  const tr=(Array.isArray(doc.t)?doc.t:[]).map(x=>({e:hrs(x&&x.e),s:hrs(x&&x.s)}));
+  let bruto=0,inc=false,gap=0;
+  tr.forEach((x,i)=>{if(x.e==null||x.s==null||x.s<=x.e){inc=true;return}bruto+=x.s-x.e;if(i>0&&tr[i-1].s!=null)gap+=Math.max(0,x.e-tr[i-1].s)});
+  let com=0; if(c==='N'&&bruto>0) com=tr.length>1?Math.max(0,.5-gap):1;
+  return {teo,trab:Math.max(0,bruto-com),vac:0,bruto,com,inc,gap,n:tr.length};
+}
+let db=null, docs={}, month=new Date().getFullYear()===Y?new Date().getMonth():0, sel=null, formVac=false, loaded=false, lastDel=null;
+let corte=iso(new Date()); if(corte>`${Y}-12-31`)corte=`${Y}-12-31`; if(corte<`${Y}-01-01`)corte=`${Y}-01-01`;
+let corteFijo=false;
+try{const c=localStorage.getItem('mf-corte');if(c){corte=c;corteFijo=true;}}catch(e){}
+const $=id=>document.getElementById(id);
+$('corte').value=corte;
+
+function monthStats(m){let teo=0,trab=0,vac=0,teoAll=0,falt=0;
+  const nd=new Date(Y,m+1,0).getDate();
+  for(let d=1;d<=nd;d++){const s=iso(new Date(Y,m,d)),r=calc(s,docs[s]);teoAll+=r.teo;
+    if(s<=corte){teo+=r.teo;trab+=r.trab;vac+=r.vac;if(r.teo&&r.empty)falt++;}}
+  return {teo,trab,vac,real:trab+vac,teoAll,falt};}
+
+function renderYear(){
+  const st=MES.map((_,m)=>monthStats(m)); const mx=Math.max(...st.map(x=>Math.max(x.teoAll,x.real)),1);
+  $('year').innerHTML=st.map((x,m)=>{const sal=x.real-x.teo,fut=x.teo===0;
+    return `<button class="yrow${m===month?' on':''}" data-m="${m}" type="button" aria-label="${MES[m]}"><span class="m">${MES[m]}</span>
+    <span class="track"><span class="bar" style="width:${x.real/mx*100}%"><i class="w" style="width:${x.real?x.trab/x.real*100:0}%"></i><i class="vc" style="width:${x.real?x.vac/x.real*100:0}%"></i></span>${x.teo?`<span class="tick" style="left:calc(${x.teo/mx*100}% - 1px)"></span>`:''}</span>
+    <span class="vals num"><span>${fut?'–':f2(x.teo)}</span><span><b>${x.real?f2(x.real):'–'}</b></span><span class="${fut?'':sal<0?'neg':'pos'}">${fut?'–':sg(sal)}</span></span></button>`}).join('');
+  const T=st.reduce((a,x)=>({teo:a.teo+x.teo,trab:a.trab+x.trab,vac:a.vac+x.vac}),{teo:0,trab:0,vac:0}), sal=T.trab+T.vac-T.teo;
+  const v26=Object.entries(docs).filter(([,d])=>d.v&&(d.vy||2026)==2026).length, v25=Object.entries(docs).filter(([,d])=>d.v&&d.vy==2025).length;
+  $('figs').innerHTML=`<div class="fig1 big"><div class="k">Saldo hasta el ${dt(corte).getDate()} de ${MES[dt(corte).getMonth()]}</div><div class="v num ${sal<0?'neg':'pos'}">${sg(sal)} h</div></div>
+   <div class="fig1"><div class="k">Real (trabajo + vacaciones)</div><div class="v num">${f2(T.trab+T.vac)}</div></div>
+   <div class="fig1"><div class="k">Teóricas</div><div class="v num">${f2(T.teo)}</div></div>
+   <div class="fig1"><div class="k">Vacaciones 2026</div><div class="v num">${v26} de 22 días</div></div>`+(v25?`<div class="fig1"><div class="k">Vacaciones de 2025</div><div class="v num">${v25} días</div></div>`:'');
+}
+function renderMonth(){
+  $('mtitle').textContent=MES[month]+' '+Y; $('prev').disabled=month===0; $('next').disabled=month===11;
+  const first=new Date(Y,month,1), nd=new Date(Y,month+1,0).getDate();
+  let h=['L','M','X','J','V','S','D','Semana'].map(x=>`<div class="dow">${x}</div>`).join('');
+  for(let i=0;i<(first.getDay()+6)%7;i++) h+='<div></div>';
+  let wk=0,has=false;
+  for(let d=1;d<=nd;d++){const s=iso(new Date(Y,month,d)),C=CODE[s],doc=docs[s],r=calc(s,doc),w=new Date(Y,month,d).getDay();
+    const cls=['FN','FL','C'].includes(C.c)?'F':C.c==='X'?'X':doc&&doc.v?'V':C.c;
+    const fut=s>corte, miss=!!JH[C.c]&&!doc&&!fut, warn=miss||r.inc;
+    let inner=`<span class="row1"><b>${d}</b><span class="c">${C.c==='X'?'':doc&&doc.v?'V':C.c}</span></span>`;
+    if(doc&&doc.v) inner+=`<span class="t">Vacaciones</span><span class="h num">${f2(r.vac)}</span>`;
+    else if(doc){const t=doc.t||[];inner+=`<span class="t num">${esc(hhmm(t[0]&&t[0].e))}</span><span class="t num">${esc(hhmm(t[t.length-1]&&t[t.length-1].s))||'¿salida?'}</span><span class="h num">${r.inc?'¿?':f2(r.trab)}</span>`;}
+    else if(C.name) inner+=`<span class="t">${esc(C.name)}</span>`;
+    const click=C.c!=='X'||doc;
+    h+=`<div class="d ${cls}${click?' click':''}${s===sel?' sel':''}${warn?' warn':''}${fut&&!doc?' fut':''}" ${click?`data-d="${s}" tabindex="0" role="button" aria-label="${d} de ${MES[month]}"`:''}>${inner}</div>`;
+    if(doc){wk+=r.trab+r.vac;has=true}
+    if(w===0||d===nd){if(w!==0)for(let i=w;i<7;i++)h+='<div></div>';h+=`<div class="wk num">${has?f2(wk):''}</div>`;wk=0;has=false}}
+  $('cal').innerHTML=h;
+  // tabla
+  let rows='',T={teo:0,trab:0,vac:0,com:0};
+  for(let d=1;d<=nd;d++){const s=iso(new Date(Y,month,d)),C=CODE[s],doc=docs[s];if(C.c==='X'&&!doc)continue;if(['FN','FL','C'].includes(C.c)&&!doc)continue;
+    const r=calc(s,doc),fut=s>corte; if(!fut){T.teo+=r.teo;T.trab+=r.trab;T.vac+=r.vac;T.com+=r.com}
+    const t=doc&&doc.t||[];
+    const tipo=doc&&doc.v?'V vacaciones':C.c;
+    rows+=`<tr data-d="${s}"><td data-l="Día">${DIA[dt(s).getDay()].slice(0,3)} ${d}</td><td data-l="Tipo">${tipo}</td><td data-l="Entrada">${esc(t.map(x=>hhmm(x.e)).join(' / '))}</td><td data-l="Salida">${esc(t.map(x=>hhmm(x.s)).join(' / '))}</td>
+    <td data-l="Bruto">${r.bruto?f2(r.bruto):''}</td><td data-l="Comida">${r.com?'−'+f2(r.com):''}</td><td data-l="Real">${doc?f2(r.trab+r.vac):fut?'':'0,00'}</td><td data-l="Teórica">${r.teo?f2(r.teo):''}</td><td data-l="Diferencia" class="${fut?'':(r.trab+r.vac-r.teo)<0?'neg':'pos'}">${fut&&!doc?'':sg(r.trab+r.vac-r.teo)}</td></tr>`;}
+  $('ttitle').textContent='Días de '+MES[month];
+  $('tbl').innerHTML=`<thead><tr><th>Día</th><th>Tipo</th><th>Entrada</th><th>Salida</th><th>Bruto</th><th>Comida</th><th>Real</th><th>Teórica</th><th>Diferencia</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td data-l="">Total</td><td></td><td></td><td></td><td></td><td data-l="Comida">${T.com?'−'+f2(T.com):''}</td><td data-l="Real">${f2(T.trab+T.vac)}</td><td data-l="Teórica">${f2(T.teo)}</td><td data-l="Saldo" class="${T.trab+T.vac-T.teo<0?'neg':'pos'}">${sg(T.trab+T.vac-T.teo)}</td></tr></tfoot>`;
+}
+function render(){renderYear();renderMonth();}
+
+// formulario
+function trRow(e='',s=''){return `<div class="tr"><label class="f">Entrada<input type="time" step="1" class="te" value="${esc(e)}"></label><label class="f">Salida<input type="time" step="1" class="ts" value="${esc(s)}"></label><button type="button" class="rm" title="Quitar tramo" aria-label="Quitar tramo">×</button></div>`}
+function setVac(v){formVac=v;$('tw').setAttribute('aria-pressed',!v);$('tv').setAttribute('aria-pressed',v);$('tramos').hidden=v;$('addtr').hidden=v;$('vyl').hidden=!v;formCalc();}
+function loadForm(s){sel=s;$('fdate').value=s;const doc=docs[s],C=CODE[s];
+  $('ftitle').textContent=doc?'Editar '+DIA[dt(s).getDay()]+' '+dt(s).getDate()+' de '+MES[dt(s).getMonth()]:'Fichar '+DIA[dt(s).getDay()]+' '+dt(s).getDate()+' de '+MES[dt(s).getMonth()];
+  $('finfo').textContent=C.c==='N'?'Día N · jornada partida, 8,5 h teóricas':C.c==='R'?'Día R · jornada reducida ('+C.why+'), 7 h teóricas':C.c==='X'?'Fin de semana, sin jornada teórica':C.name+' · sin jornada teórica';
+  const t=doc&&doc.t&&doc.t.length?doc.t:[{e:'',s:''}];
+  $('tramos').innerHTML=t.map(x=>trRow(x.e,x.s)).join('');
+  $('vy').value=String(doc&&doc.vy||2026);
+  setVac(!!(doc&&doc.v)); $('del').disabled=!doc; $('fmsg').textContent='';
+  if(dt(s).getMonth()!==month){month=dt(s).getMonth();}
+  render();}
+function readForm(){if(formVac)return {v:true,vy:+$('vy').value};
+  const t=[...document.querySelectorAll('#tramos .tr')].map(r=>({e:r.querySelector('.te').value,s:r.querySelector('.ts').value})).filter(x=>x.e||x.s);
+  return {t};}
+function formCalc(){const s=$('fdate').value;if(!CODE[s]){$('fcalc').textContent='';return}
+  const r=calc(s,readForm());
+  if(formVac){$('fcalc').innerHTML=JH[CODE[s].c]?`Cuenta <b>${f2(r.vac)} h</b> de vacaciones.`:'Este día no tiene jornada: no cuenta horas.';return}
+  if(!r.bruto&&!r.inc){$('fcalc').textContent='Introduce la hora de entrada y la de salida.';return}
+  if(r.inc){$('fcalc').innerHTML='<span class="neg">Falta una hora o la salida es anterior a la entrada.</span>';return}
+  $('fcalc').innerHTML=`Salida − entrada = ${f2(r.bruto)} h${r.com?` − ${r.n>1?'mínimo de comida':'1 h de comida'} ${f2(r.com)} h`:''} = <b>${f2(r.trab)} h</b> (${hm(r.trab)})${r.teo?` · teórica ${f2(r.teo)} h · diferencia <span class="${r.trab-r.teo<0?'neg':'pos'}">${sg(r.trab-r.teo)}</span>`:''}`;}
+$('tw').onclick=()=>setVac(false);$('tv').onclick=()=>setVac(true);
+$('addtr').onclick=()=>{$('tramos').insertAdjacentHTML('beforeend',trRow());formCalc();};
+$('tramos').addEventListener('click',e=>{if(e.target.classList.contains('rm')){const rs=$('tramos').querySelectorAll('.tr');if(rs.length>1)e.target.closest('.tr').remove();else rs[0].querySelectorAll('input').forEach(i=>i.value='');formCalc();}});
+$('tramos').addEventListener('input',formCalc);$('vy').onchange=formCalc;
+$('fdate').addEventListener('change',()=>{if(CODE[$('fdate').value])loadForm($('fdate').value)});
+function toast(msg,undo){$('tmsg').textContent=msg;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000);}
+$('form').addEventListener('submit',async e=>{e.preventDefault();const s=$('fdate').value;if(!CODE[s]||!db)return;
+  const data=readForm(); if(!data.v){if(!data.t.length){$('fmsg').textContent='Introduce al menos una entrada y una salida.';return}
+    const r=calc(s,data); if(r.inc&&!data.t.every(x=>x.e&&!x.s)){$('fmsg').textContent='Revisa las horas: la salida debe ser posterior a la entrada.';return}}
+  $('save').disabled=true;try{await db.collection('fichajes').doc(s).set(data);$('fmsg').textContent='Guardado.';$('del').disabled=false;}
+  catch(err){$('fmsg').textContent='No se ha podido guardar ('+(err&&err.code||'error')+'). Inténtalo de nuevo.';}
+  $('save').disabled=false;});
+$('del').onclick=async()=>{const s=$('fdate').value;if(!db||!docs[s])return;lastDel={s,data:JSON.parse(JSON.stringify(docs[s]))};
+  try{await db.collection('fichajes').doc(s).delete();toast('Día '+dt(s).getDate()+' de '+MES[dt(s).getMonth()]+' borrado.',true);loadForm(s);}catch(err){$('fmsg').textContent='No se ha podido borrar.';}};
+$('undo').onclick=async()=>{if(!lastDel||!db)return;const {s,data}=lastDel;lastDel=null;$('toast').hidden=true;try{await db.collection('fichajes').doc(s).set(data);loadForm(s);}catch(e){toast('No se ha podido deshacer.')}};
+$('prev').onclick=()=>{month=Math.max(0,month-1);render()};$('next').onclick=()=>{month=Math.min(11,month+1);render()};
+$('year').addEventListener('click',e=>{const b=e.target.closest('.yrow');if(b){month=+b.dataset.m;render();}});
+const pick=e=>{const c=e.target.closest('[data-d]');if(c)loadForm(c.dataset.d)};
+$('cal').addEventListener('click',pick);$('cal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('tbl').addEventListener('click',pick);
+$('corte').addEventListener('change',()=>{const v=$('corte').value;if(!v)return;corte=v;corteFijo=true;try{localStorage.setItem('mf-corte',v)}catch(e){};render();});
+
+// Supabase
+const SB=supabase.createClient('https://nlleqbvyyfwvkruebsns.supabase.co','sb_publishable_TeoP3ZfMf4_d-SmaNqIlsA_jVGe3s_j');
+let uid=null;
+const toRow=(s,d)=>({user_id:uid,fecha:s,tramos:d.v?[]:(d.t||[]),vacaciones:!!d.v,vac_anio:d.v?(d.vy||2026):null,updated_at:new Date().toISOString()});
+const fromRow=r=>r.vacaciones?{v:true,vy:r.vac_anio||2026}:{t:Array.isArray(r.tramos)?r.tramos:[]};
+function afterData(){
+  if(!corteFijo){const ks=Object.keys(docs).sort();if(ks.length){corte=ks[ks.length-1];$('corte').value=corte;}}
+  $('state').hidden=Object.keys(docs).length>0; if(!Object.keys(docs).length){$('state').hidden=false;$('state').textContent='Aún no hay fichajes. Elige un día e introduce tu entrada y salida.'}
+  render();}
+db={collection:()=>({doc:s=>({
+  set:async d=>{const {error}=await SB.from('fichajes').upsert(toRow(s,d),{onConflict:'user_id,fecha'});if(error)throw error;docs[s]=d;afterData();},
+  delete:async()=>{const {error}=await SB.from('fichajes').delete().eq('fecha',s);if(error)throw error;delete docs[s];afterData();}
+})})};
+async function cargar(){
+  $('state').hidden=false;$('state').textContent='Cargando tus fichajes…';
+  const {data,error}=await SB.from('fichajes').select('fecha,tramos,vacaciones,vac_anio').gte('fecha',Y+'-01-01').lte('fecha',Y+'-12-31').order('fecha');
+  if(error){$('state').textContent='No se han podido cargar los fichajes ('+(error.message||'error')+'). Recarga la página.';return}
+  docs={};data.forEach(r=>{if(CODE[r.fecha])docs[r.fecha]=fromRow(r)});loaded=true;
+  afterData();
+  if(!render.first){render.first=1;if(!corteFijo){month=dt(corte).getMonth();sel=corte;}loadForm(sel);}
+}
+// CSV
+$('csv').hidden=false;
+$('csv').onclick=()=>{let out='Fecha;Tipo;Tramos;Bruto;Comida;Real;Teorica;Diferencia\n';
+  Object.keys(CODE).forEach(s=>{const doc=docs[s];if(!doc&&!JH[CODE[s].c])return;const r=calc(s,doc);
+    out+=[s,doc&&doc.v?'V':CODE[s].c,doc&&doc.t?doc.t.map(x=>x.e+'-'+x.s).join(' '):'',f2(r.bruto),f2(r.com),f2(r.trab+r.vac),f2(r.teo),f2(r.trab+r.vac-r.teo)].join(';')+'\n'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out],{type:'text/csv'}));a.download='fichajes-2026.csv';document.body.appendChild(a);a.click();a.remove();};
+// acceso
+function mostrar(session){
+  uid=session?session.user.id:null;
+  $('loginv').hidden=!!session;$('appv').hidden=!session;
+  if(session){$('umail').textContent=session.user.email||'';cargar();}
+}
+$('lform').addEventListener('submit',async e=>{e.preventDefault();$('lbtn').disabled=true;$('lmsg').textContent='';
+  const {error}=await SB.auth.signInWithPassword({email:$('lmail').value.trim(),password:$('lpass').value});
+  $('lbtn').disabled=false;if(error)$('lmsg').textContent='No se ha podido entrar: revisa el correo y la contraseña.';});
+$('logout').onclick=async()=>{await SB.auth.signOut();};
+// arranque
+const today=iso(new Date()); sel=CODE[today]?today:`${Y}-01-02`;
+$('fdate').value=sel; render(); loadForm(sel);
+SB.auth.getSession().then(({data})=>mostrar(data.session));
+SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&!uid)mostrar(session);if(ev==='SIGNED_OUT'){docs={};render.first=0;mostrar(null);}});
+}
+</script>
+</body>
+</html>
